@@ -1,27 +1,54 @@
-import { Produit, Supplement } from './types'
+import { Produit, Supplement, Categorie, SupplementCategorie } from './types'
+
+const CATEGORIES_PRODUIT_VALIDES: Categorie[] = [
+  'durum', 'tacos', 'sandwich', 'pizza', 'assiette',
+  'barquette', 'side', 'menu_enfant', 'dessert', 'boisson'
+]
+
+const CATEGORIES_SUPPLEMENT_VALIDES: SupplementCategorie[] = [
+  'sauce', 'legume', 'fromage', 'extra', 'menu'
+]
+
+function validerCategorieProduit(valeur: string): Categorie {
+  const categorie = valeur.trim()
+  if (!CATEGORIES_PRODUIT_VALIDES.includes(categorie as Categorie)) {
+    throw new Error(`Catégorie de produit inconnue: "${categorie}"`)
+  }
+  return categorie as Categorie
+}
+
+function validerCategorieSuplement(valeur: string): SupplementCategorie {
+  const categorie = valeur.trim()
+  if (!CATEGORIES_SUPPLEMENT_VALIDES.includes(categorie as SupplementCategorie)) {
+    throw new Error(`Catégorie de supplément inconnue: "${categorie}"`)
+  }
+  return categorie as SupplementCategorie
+}
+
+function splitList(value?: string): string[] {
+  return value
+    ? value.split(',').map(s => s.trim()).filter(Boolean)
+    : []
+}
 
 export function parseProduitRow(row: string[]): Produit {
   const [id, nomAffiche, prix, disponible, categorie, ingredientsDefaut] = row
   return {
-    id,
-    nomAffiche,
+    id: id.trim(),
+    nomAffiche: nomAffiche.trim(),
     prix: Number(prix),
     disponible: disponible?.trim().toLowerCase() === 'oui',
-    categorie: categorie as Produit['categorie'],
-    ingredientsDefaut: ingredientsDefaut
-      ? ingredientsDefaut.split(',').map(s => s.trim()).filter(Boolean)
-      : [],
+    categorie: validerCategorieProduit(categorie),
+    ingredientsDefaut: splitList(ingredientsDefaut),
   }
 }
 
 export function parseSupplementRow(row: string[]): Supplement {
   const [nom, prix, categorie, categorieAssociee] = row
   return {
-    nom,
+    nom: nom.trim(),
     prix: Number(prix),
-    categorie: categorie as Supplement['categorie'],
-    categorieAssociee: categorieAssociee
-      ? categorieAssociee.split(',').map(s => s.trim()).filter(Boolean)
-      : [],
+    categorie: validerCategorieSuplement(categorie),
+    categorieAssociee: splitList(categorieAssociee),
   }
 }
