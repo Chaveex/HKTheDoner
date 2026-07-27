@@ -4,7 +4,7 @@ Date: 2026-07-27
 
 ## Contexte
 
-HK Snack by Hakan, kebab/snack à Audun-le-Roman (54560). Objectif: site vitrine + commande en ligne pour laisser les clients configurer leur sandwich/burger/tacos (viande, pain, sauces, légumes, fromage, extras) sans passer par le téléphone. Budget très limité, stack 100% gratuite, mise en place rapide. Spec complète source: `CLAUDE_README.md` à la racine du projet.
+HK Snack by Hakan, kebab/snack à Audun-le-Roman (54560). Objectif: site vitrine + commande en ligne pour laisser les clients commander leurs plats pré-configurés (dürüm, tacos, sandwichs, pizza, assiettes, barquettes, sides, menu enfant, desserts, boissons) et ajuster légèrement sauces/légumes/fromage/extras, sans passer par le téléphone. Budget très limité, stack 100% gratuite, mise en place rapide. Spec complète source: `CLAUDE_README.md` à la racine du projet. Menu réel complet fourni par le commerçant — voir Annexe.
 
 ## Contraintes de départ
 
@@ -36,32 +36,46 @@ Cache 60s sur la lecture produits/supplements pour ne pas taper l'API Sheets à 
 
 ## Modèle de données
 
+Menu réel fourni par le commerçant (voir liste complète en annexe) — les plats sont **pré-configurés avec un prix fixe**, pas construits pièce par pièce. Le client peut ensuite ajuster (ajout/retrait) sauces, légumes, fromage, extras sur son article, mais ce n'est pas le principe de base de la commande.
+
 ### Feuille `produits`
-Formules de base : Kebab, Tacos, Burger, Panini, Assiette, Boisson.
+Une ligne par item vendable. Quand un plat a plusieurs variantes de prix (taille, quantité de viande, format), **chaque combo est une ligne séparée** — pas de logique de calcul cachée, le commerçant édite un prix en changeant une cellule.
 
 | colonne | rôle |
 |---|---|
 | id | identifiant technique |
-| nom_affiche | nom vu par le client |
-| prix | prix de base (placeholder ~6-9€, à ajuster par le commerçant) |
+| nom_affiche | nom vu par le client, incluant la variante (ex: "Tacos Simple — Viande x2") |
+| prix | prix affiché, en euros |
 | disponible | oui/non |
-| categorie | sandwich / boisson / assiette |
+| categorie | `durum` / `tacos` / `sandwich` / `pizza` / `assiette` / `barquette` / `side` / `menu_enfant` / `dessert` / `boisson` |
+| ingredients_defaut | liste séparée par virgules des noms de `supplements` pré-cochés dans le configurateur (ex: `salade,tomate,oignon`) — renseigné seulement pour durum/tacos/sandwich/assiette, vide sinon |
 
-### Feuille `supplements` (catégories étendues par rapport au README de base, pour coller à la vraie carte)
+Exemples de lignes (extrait, prix complets fournis par le commerçant — voir annexe) :
+`tacos-simple-x1` / "Tacos Simple — Viande x1" / 7.00 / oui / tacos / (vide)
+`sandwich-kebab` / "Kebab" / 6.00 / oui / sandwich / salade,tomate,oignon
+`barquette-viande-kebab-petite` / "Barquette Viande Kebab — Petite" / 5.00 / oui / barquette / (vide)
+`side-tenders-x6` / "Tenders x6" / 7.50 / oui / side / (vide)
+
+### Feuille `supplements`
 
 | categorie | exemples | comportement configurateur |
 |---|---|---|
-| pain | galette kebab, tacos, brioché burger, panini | choix unique, généralement inclus (prix 0) |
-| viande | poulet, kebab bœuf/veau/dinde, merguez, steak haché, cordon bleu, nuggets | choix unique, certaines +prix (ex: cordon bleu) |
-| sauce | blanche, algérienne, samouraï, harissa, bbq, ketchup, mayo, fromagère | choix multiple, gratuit |
-| legume | salade, tomate, oignons, oignons crispy, cornichons, chou | choix multiple, gratuit |
-| fromage | râpé, fondu, cheddar tranche | choix multiple, généralement gratuit sauf mention extra |
+| sauce | blanche, algérienne, samouraï, harissa, bbq, ketchup, mayo, fromagère | choix multiple, gratuit, non pré-coché |
+| legume | salade, tomate, oignons, oignons crispy, cornichons, chou | choix multiple ; salade/tomate/oignon pré-cochés si dans `ingredients_defaut` du produit, reste non coché |
+| fromage | râpé, fondu, cheddar tranche | choix multiple, gratuit sauf mention extra |
 | extra | bacon, œuf | choix multiple, +prix |
-| accompagnement | frites, riz | ajout séparé (option assiette ou article panier distinct) |
+| menu | "Menu (+frites+boisson)", "Frites seules" | add-on optionnel, voir ci-dessous |
 
-Colonnes : nom, prix, categorie (comme README, catégorie étendue avec les 4 valeurs supplémentaires ci-dessus).
+Colonne ajoutée `categorie_associee` (renseignée uniquement pour categorie=`menu`) : scope quels produits peuvent proposer cet add-on.
 
-Données de seed au livrable : placeholders basés sur la vraie liste d'ingrédients donnée par le commerçant (pas de noms fictifs), prix approximatifs à corriger dans Google Sheets avant mise en ligne réelle.
+Lignes `menu` attendues :
+- "Menu (+frites+boisson)" — prix 3.50 — categorie_associee=`durum`
+- "Menu (+frites+boisson)" — prix 3.00 — categorie_associee=`sandwich`
+- "Frites seules" — prix 1.50 — categorie_associee=`durum,sandwich`
+
+Configurateur : n'affiche l'add-on menu que si `categorie_associee` du supplement contient la `categorie` du produit affiché.
+
+Données de seed au livrable : le vrai menu et les vrais prix fournis par le commerçant (pas de placeholders fictifs sur cette partie) — pain/viande/sauce/legume/fromage restent basés sur la liste d'ingrédients réelle donnée précédemment.
 
 ### Feuille `commandes`
 
@@ -76,7 +90,7 @@ Données de seed au livrable : placeholders basés sur la vraie liste d'ingrédi
 ## Composants & pages
 
 - `/` — accueil vitrine : header (logo placeholder "HK" stylisé), hero + CTA "Commander en ligne", présentation rapide, footer (tél 07 66 50 83 83, adresse 71 Rue Lucien Michel 54560 Audun-le-Roman).
-- `/menu` — liste des produits disponibles, chaque carte ouvre un configurateur (radio pain, radio viande, checkboxes sauce/legume/fromage/extra), prix total live.
+- `/menu` — liste des produits disponibles groupés par catégorie (Dürüm, Tacos, Sandwichs, Pizza, Assiettes, Barquettes, Sides, Menu Enfant, Desserts, Boissons). Chaque carte affiche le plat pré-configuré avec son prix fixe ; un configurateur optionnel permet d'ajuster (checkboxes sauce/legume/fromage/extra, pré-cochés selon `ingredients_defaut`) et d'ajouter le combo "+Menu"/"+Frites" si applicable. Prix total live.
 - `/contact` — coordonnées, emplacement carte.
 - Panier (drawer ou section) : plusieurs articles, récapitulatif éditable avant validation.
 - Formulaire final : nom, téléphone (obligatoire), heure de retrait souhaitée. Message anti no-show affiché : "Toute commande non récupérée sous 20 minutes après l'heure indiquée pourra être annulée."
@@ -111,7 +125,7 @@ Pas de suite de tests automatisés pour ce MVP à faible volume. Validation manu
 2. Connexion Google Sheets API (compte de service) avec instructions de configuration pas à pas.
 3. README commerçant (langage non technique) : comment changer un prix, marquer un produit indisponible, ajouter une sauce/supplément.
 4. `.env.example` (credentials Google Sheets API, numéro WhatsApp).
-5. Seed de données placeholder basé sur la vraie liste d'ingrédients fournie, prix approximatifs à ajuster.
+5. Seed de données avec le vrai menu et les vrais prix (voir Annexe) — pas de placeholders sur produits/prix, seul l'assortiment sauces/légumes/fromage/extra reste à affiner par le commerçant si besoin.
 6. Instructions de déploiement Vercel + connexion du domaine hksnack.fr (non configurés à ce jour).
 
 ## Hors scope (explicitement exclu)
@@ -122,3 +136,41 @@ Pas de suite de tests automatisés pour ce MVP à faible volume. Validation manu
 - Interface admin custom (Google Sheets sert d'interface admin).
 - Suite de tests automatisés lourde.
 - Notification tablette temps réel Firebase (V2 future, non développée maintenant, mais l'architecture ne doit pas en bloquer l'ajout).
+
+## Annexe — menu réel (source pour seed `produits`)
+
+**DÜRÜM** — Kebab : 6,50 € — options : Menu +3,50 €, Frites seules +1,50 €
+
+**TACOS**
+Simple — Viande x1 : 7,00 € / x2 : 9,00 € / x3 : 12,00 €
+Double — Viande x1 : 9,50 € / x2 : 12,00 € / x3 : 14,00 €
+
+**SANDWICHS** (options : Menu +3,00 €, Frites seules +1,50 €)
+Kebab : 6,00 € — Double Kebab : 10,00 € — Saucisse Turc : 6,00 € — Cheese : 6,00 € — Köfte : 6,00 € — Brochette : 6,00 € — Végétarien : 6,00 € — Falafel : 6,00 € — Spécial Köfte Maison : 7,50 € — Œufs Gruyère : 6,00 € — Hamburger : 6,00 €
+
+**PIZZA** — Pizza Turc : 5,50 € — Pizza Kebab : 6,50 €
+
+**ASSIETTES** — Kebab : 11,00 € — Köfte : 12,00 € — Saucisse Turc : 11,00 € — Poulet Brochette : 12,00 € — Mixte : 14,00 € — Hamburger : 11,00 € — Cheeseburger : 12,00 €
+
+**BARQUETTES**
+Box (Viande + Frite) : 7,50 €
+Viande Kebab — Petite : 5,00 € / Grande : 7,00 €
+Viande Poulet — Petite : 6,00 € / Grande : 8,00 €
+Frite — Petite : 3,00 € / Grande : 4,00 €
+Bulgur — Petite : 3,50 € / Grande : 4,50 €
+
+**SIDES à la pièce**
+Tenders : x4 5,50 € / x6 7,50 € / x9 9,50 € / x12 13,50 €
+Nuggets : x6 5,00 € / x9 7,00 € / x12 9,00 €
+Falafel : x6 5,50 € / x9 8,00 € / x12 9,50 €
+Mozza Stick : x6 5,50 € / x9 7,00 € / x12 9,50 €
+Jalapeños : x6 5,50 € / x9 7,00 € / x12 9,50 €
+Onion Rings : x6 5,00 € / x9 7,00 € / x12 9,90 €
+
+**MENU ENFANT** — Kebab ou Nuggets + Frites + Boisson + Surprise : 7,00 €
+
+**DESSERTS** — Tiramisu : 3,00 € — Baklava (3 pièces) : 4,00 € — Cheese Cake : 4,00 €
+
+**BOISSONS** — 33 cl : 2,00 € — 50 cl : 3,00 € — 1,5 L : 4,00 € — Eau : 2,00 € — Café : 2,00 € — Red Bull : 3,00 €
+
+Chaque ligne ci-dessus = une ligne `produits` distincte au seed (id technique généré, categorie correspondante, `ingredients_defaut`=`salade,tomate,oignon` pour durum/sandwich/tacos/assiette uniquement).
