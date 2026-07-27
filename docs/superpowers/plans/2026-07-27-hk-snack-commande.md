@@ -810,7 +810,7 @@ git commit -m "feat: add cached getProduits/getSupplements data access"
 
 **Interfaces:**
 - Consumes: `appendSheetRows` from `@/lib/sheets/client` (Task 6).
-- Produces: populated `produits` and `supplements` sheets matching the spec Annexe exactly (69 produits rows, 21 supplements rows).
+- Produces: populated `produits` and `supplements` sheets matching the spec Annexe exactly (65 produits rows, 22 supplements rows).
 
 - [ ] **Step 1: Install script runner**
 
@@ -957,7 +957,7 @@ main().catch(erreur => {
 - [ ] **Step 4: Run the seed against the real Sheet**
 
 Run: `npm run seed`
-Expected: console logs "Seed terminé: 69 produits, 21 suppléments." Open the Google Sheet and confirm both tabs are populated starting row 2, matching the spec Annexe.
+Expected: console logs "Seed terminé: 65 produits, 22 suppléments." Open the Google Sheet and confirm both tabs are populated starting row 2, matching the spec Annexe.
 
 Note: extra/fromage prices (Bacon, Œuf, Cheddar Tranche, Oignons Crispy) are placeholders — the spec's ingredient list had no listed prices for these. Flag to the owner to adjust directly in Sheets if wrong.
 
