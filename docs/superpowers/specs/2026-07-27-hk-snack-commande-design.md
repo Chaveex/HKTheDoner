@@ -69,7 +69,7 @@ Données de seed au livrable : placeholders basés sur la vraie liste d'ingrédi
 |---|---|
 | date_heure | horodatage |
 | detail_commande | JSON ou texte résumant articles + choix |
-| prix_total | calculé côté client, non revalidé côté serveur en V1 |
+| prix_total | recalculé côté serveur dans `createCommande()` à partir des prix produits/suppléments lus depuis Sheets (jamais le total envoyé par le client) |
 | telephone_client | obligatoire |
 | statut | en attente / confirmée / récupérée / annulée |
 
@@ -86,7 +86,7 @@ Données de seed au livrable : placeholders basés sur la vraie liste d'ingrédi
 1. Client configure un article → "Ajouter au panier" → répète pour d'autres articles.
 2. Panier → récap + total.
 3. Formulaire final (nom, tél, heure retrait).
-4. "Valider ma commande" → `createCommande()` : écrit la ligne dans `commandes` (statut "en attente"), construit le message récapitulatif, retourne l'URL `wa.me/33766508383?text=<message encodé>`.
+4. "Valider ma commande" → `createCommande()` : recalcule le prix total côté serveur à partir des prix produits/suppléments lus depuis Sheets (le total affiché client sert d'affichage seulement, jamais de source de vérité), écrit la ligne dans `commandes` (statut "en attente"), construit le message récapitulatif, retourne l'URL `wa.me/33766508383?text=<message encodé>`.
 5. Redirection du client vers WhatsApp avec message pré-rempli.
 
 Architecture modulaire sur ce point d'entrée "envoyer la commande" pour pouvoir brancher une V2 tablette Firebase sans réécrire le flow (cf. `gsheet-order-backend` skill).
