@@ -21,6 +21,8 @@ Ton menu et tes prix sont dans un Google Sheet (comme un fichier Excel), pas bes
 2. Ajoute une nouvelle ligne : nom (ex: "Sauce Poivre"), prix (0 si gratuit), categorie (sauce / legume / fromage / extra).
 3. Elle apparaît automatiquement dans le configurateur de tous les plats concernés.
 
+**Note sur la catégorie « menu »:** Tu verras peut-être des lignes avec la catégorie "menu" (ex: "Menu (+frites+boisson)"). C'est pour les combos ou suppléments à la carte qui sont liés à des plats spécifiques. N'en ajoute pas toi-même — signale au développeur si tu veux créer un nouveau combo.
+
 ## Attention en éditant
 
 - Ne renomme pas "salade", "tomate", "oignon" dans l'onglet "supplements" sans le signaler au développeur — ce sont les ingrédients pré-cochés par défaut sur les kebabs/tacos/sandwichs/assiettes, et ils doivent avoir exactement le même nom dans la colonne "ingredients_defaut" de l'onglet "produits".
