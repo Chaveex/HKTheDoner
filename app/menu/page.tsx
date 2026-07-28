@@ -2,7 +2,7 @@
 import { getProduits } from '@/lib/sheets/produits'
 import { getSupplements } from '@/lib/sheets/supplements'
 import { ProductCard } from '@/components/ProductCard'
-import { Categorie } from '@/lib/sheets/types'
+import { Categorie, Produit, Supplement } from '@/lib/sheets/types'
 
 const ORDRE_CATEGORIES: Categorie[] = [
   'durum', 'tacos', 'sandwich', 'pizza', 'assiette', 'barquette', 'side', 'menu_enfant', 'dessert', 'boisson',
@@ -22,7 +22,20 @@ const LABELS_CATEGORIES: Record<Categorie, string> = {
 }
 
 export default async function MenuPage() {
-  const [produits, supplements] = await Promise.all([getProduits(), getSupplements()])
+  let produits: Produit[]
+  let supplements: Supplement[]
+  try {
+    ;[produits, supplements] = await Promise.all([getProduits(), getSupplements()])
+  } catch (erreur) {
+    console.error('Échec chargement menu:', erreur)
+    return (
+      <main className="max-w-2xl mx-auto px-4 py-16 text-center">
+        <p className="text-neutral-300">
+          Menu temporairement indisponible. Réessaie dans quelques minutes ou appelle-nous directement au 07 66 50 83 83.
+        </p>
+      </main>
+    )
+  }
 
   return (
     <main className="max-w-4xl mx-auto px-4 py-8">
