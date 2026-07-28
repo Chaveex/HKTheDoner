@@ -7,12 +7,17 @@ import { getSupplements } from '@/lib/sheets/supplements'
 import { calculerPrixTotal } from '@/lib/pricing'
 import { construireRecapCommande, construireLienWhatsapp } from '@/lib/whatsapp'
 import { CommandeInput } from '@/lib/sheets/types'
+import { commandeEstValide, ERREUR_COMMANDE_INVALIDE } from '@/lib/validation'
 
 export type ResultatCommande =
   | { succes: true; lienWhatsapp: string }
   | { succes: false; erreur: string }
 
 export async function createCommande(commande: CommandeInput): Promise<ResultatCommande> {
+  if (!commandeEstValide(commande)) {
+    return { succes: false, erreur: ERREUR_COMMANDE_INVALIDE }
+  }
+
   const numeroWhatsapp = process.env.WHATSAPP_NUMERO_COMMERCANT
   if (!numeroWhatsapp) {
     console.error('WHATSAPP_NUMERO_COMMERCANT manquant')

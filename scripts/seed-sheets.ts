@@ -3,6 +3,9 @@ import { appendSheetRows } from '../lib/sheets/client'
 
 const DEFAUT_SALADE = 'salade,tomate,oignon'
 
+const ENTETE_PRODUITS: (string | number)[] = ['id', 'nom_affiche', 'prix', 'disponible', 'categorie', 'ingredients_defaut']
+const ENTETE_SUPPLEMENTS: (string | number)[] = ['nom', 'prix', 'categorie', 'categorie_associee']
+
 const produits: (string | number)[][] = [
   ['durum-kebab', 'Kebab', 6.5, 'oui', 'durum', DEFAUT_SALADE],
 
@@ -110,9 +113,14 @@ const supplements: (string | number)[][] = [
 ]
 
 async function main() {
-  await appendSheetRows('produits!A2', produits)
-  await appendSheetRows('supplements!A2', supplements)
-  console.log(`Seed terminé: ${produits.length} produits, ${supplements.length} suppléments.`)
+  // On écrit l'en-tête (ligne 1) puis les données (ligne 2+) en un seul appel
+  // par onglet, pour qu'un déploiement neuf sur des onglets vides obtienne des
+  // colonnes correctement alignées sans étape manuelle. Ce script reste
+  // à usage unique : le relancer sur un Sheet déjà rempli duplique les lignes
+  // (y compris l'en-tête), voir DEPLOY.md.
+  await appendSheetRows('produits!A1', [ENTETE_PRODUITS, ...produits])
+  await appendSheetRows('supplements!A1', [ENTETE_SUPPLEMENTS, ...supplements])
+  console.log(`Seed terminé: en-têtes + ${produits.length} produits, en-têtes + ${supplements.length} suppléments.`)
 }
 
 main().catch(erreur => {

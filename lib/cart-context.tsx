@@ -1,6 +1,6 @@
 'use client'
 
-import { createContext, useContext, useEffect, useState, ReactNode } from 'react'
+import { createContext, useCallback, useContext, useSyncExternalStore, ReactNode } from 'react'
 import { ArticlePanier } from '@/lib/sheets/types'
 
 type CartContextValue = {
@@ -14,31 +14,74 @@ const CartContext = createContext<CartContextValue | null>(null)
 
 const CLE_STOCKAGE = 'hksnack-panier'
 
-export function CartProvider({ children }: { children: ReactNode }) {
-  const [articles, setArticles] = useState<ArticlePanier[]>([])
-  const [hydrate, setHydrate] = useState(false)
+// Store externe minimal (module-level, un seul CartProvider monté à la racine
+// de l'app) piloté via useSyncExternalStore plutôt que des effects + setState.
+// Ça règle deux problèmes à la fois :
+// - pas de setState() synchrone dans un useEffect (react-hooks/set-state-in-effect) ;
+// - pas de divergence serveur/client à l'hydratation (getServerSnapshot renvoie
+//   toujours [], et React résout la vraie valeur juste après l'hydratation sans
+//   jamais réécrire un panier réel dans localStorage avec un tableau vide, puisque
+//   la lecture initiale ne déclenche jamais d'écriture).
+let articlesEnMemoire: ArticlePanier[] = []
+let hydrate = false
+const abonnes = new Set<() => void>()
 
-  useEffect(() => {
+function lireDepuisStockage(): ArticlePanier[] {
+  try {
     const stocke = localStorage.getItem(CLE_STOCKAGE)
-    if (stocke) setArticles(JSON.parse(stocke))
-    setHydrate(true)
+    return stocke ? JSON.parse(stocke) : []
+  } catch (erreur) {
+    console.error('Panier localStorage illisible, réinitialisation du panier:', erreur)
+    return []
+  }
+}
+
+function ecrireDansStockage(articles: ArticlePanier[]) {
+  try {
+    localStorage.setItem(CLE_STOCKAGE, JSON.stringify(articles))
+  } catch (erreur) {
+    console.error('Échec écriture du panier dans localStorage:', erreur)
+  }
+}
+
+function subscribe(callback: () => void) {
+  abonnes.add(callback)
+  return () => abonnes.delete(callback)
+}
+
+function getSnapshot(): ArticlePanier[] {
+  if (!hydrate) {
+    articlesEnMemoire = lireDepuisStockage()
+    hydrate = true
+  }
+  return articlesEnMemoire
+}
+
+function getServerSnapshot(): ArticlePanier[] {
+  return articlesEnMemoire
+}
+
+function definirArticles(next: ArticlePanier[]) {
+  articlesEnMemoire = next
+  hydrate = true
+  ecrireDansStockage(next)
+  abonnes.forEach(callback => callback())
+}
+
+export function CartProvider({ children }: { children: ReactNode }) {
+  const articles = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot)
+
+  const ajouterArticle = useCallback((article: ArticlePanier) => {
+    definirArticles([...getSnapshot(), article])
   }, [])
 
-  useEffect(() => {
-    if (hydrate) localStorage.setItem(CLE_STOCKAGE, JSON.stringify(articles))
-  }, [articles, hydrate])
+  const retirerArticle = useCallback((index: number) => {
+    definirArticles(getSnapshot().filter((_, i) => i !== index))
+  }, [])
 
-  function ajouterArticle(article: ArticlePanier) {
-    setArticles(prev => [...prev, article])
-  }
-
-  function retirerArticle(index: number) {
-    setArticles(prev => prev.filter((_, i) => i !== index))
-  }
-
-  function viderPanier() {
-    setArticles([])
-  }
+  const viderPanier = useCallback(() => {
+    definirArticles([])
+  }, [])
 
   return (
     <CartContext.Provider value={{ articles, ajouterArticle, retirerArticle, viderPanier }}>

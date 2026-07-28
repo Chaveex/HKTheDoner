@@ -5,6 +5,7 @@ import { Produit, Supplement, ArticlePanier } from './sheets/types'
 const produits: Produit[] = [
   { id: 'sandwich-kebab', nomAffiche: 'Kebab', prix: 6.0, disponible: true, categorie: 'sandwich', ingredientsDefaut: ['salade', 'tomate', 'oignon'] },
   { id: 'durum-kebab', nomAffiche: 'Kebab', prix: 6.5, disponible: true, categorie: 'durum', ingredientsDefaut: ['salade', 'tomate', 'oignon'] },
+  { id: 'pizza-turc', nomAffiche: 'Pizza Turc', prix: 5.5, disponible: true, categorie: 'pizza', ingredientsDefaut: [] },
 ]
 
 const supplements: Supplement[] = [
@@ -30,8 +31,15 @@ describe('calculerPrixArticle', () => {
     expect(calculerPrixArticle(article, produits, supplements)).toBe(10.0)
   })
 
-  it('throws when the menu add-on does not apply to the categorie', () => {
+  it('throws when menuChoisi does not match any supplement', () => {
     const article: ArticlePanier = { produitId: 'sandwich-kebab', supplementsChoisis: [], menuChoisi: 'Menu (+frites+boisson) inexistant', quantite: 1 }
+    expect(() => calculerPrixArticle(article, produits, supplements)).toThrow()
+  })
+
+  it('throws when the matched menu supplement is scoped to a different categorie', () => {
+    // 'Menu (+frites+boisson)' exists (twice: scoped to 'durum' and to 'sandwich'),
+    // but pizza-turc is categorie 'pizza', which neither entry's categorieAssociee covers.
+    const article: ArticlePanier = { produitId: 'pizza-turc', supplementsChoisis: [], menuChoisi: 'Menu (+frites+boisson)', quantite: 1 }
     expect(() => calculerPrixArticle(article, produits, supplements)).toThrow()
   })
 

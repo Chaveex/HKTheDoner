@@ -22,7 +22,11 @@ export async function appendSheetRows(range: string, rows: (string | number)[][]
   await sheets.spreadsheets.values.append({
     spreadsheetId: process.env.GOOGLE_SHEETS_SPREADSHEET_ID,
     range,
-    valueInputOption: 'USER_ENTERED',
+    // RAW (pas USER_ENTERED) : les valeurs écrites ne sont jamais interprétées
+    // comme des formules par Sheets. USER_ENTERED exécuterait une valeur client
+    // (ex. telephoneClient) commençant par "=" comme une formule (injection de
+    // formule Google Sheets).
+    valueInputOption: 'RAW',
     requestBody: { values: rows },
   })
 }
