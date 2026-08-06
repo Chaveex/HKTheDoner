@@ -41,6 +41,17 @@ describe('parseProduitRow', () => {
       parseProduitRow(['pizza-turc', 'Pizza Turc', '5.50', 'oui', 'unknown_categorie', ''])
     }).toThrow('Catégorie de produit inconnue: "unknown_categorie"')
   })
+
+  it('accepts a French comma decimal separator in prix', () => {
+    const produit = parseProduitRow(['sandwich-special', 'Spécial Köfte Maison', '7,5', 'oui', 'sandwich', ''])
+    expect(produit.prix).toBe(7.5)
+  })
+
+  it('throws a clear error for a non-numeric prix instead of silently producing NaN', () => {
+    expect(() => {
+      parseProduitRow(['pizza-turc', 'Pizza Turc', 'gratuit', 'oui', 'pizza', ''])
+    }).toThrow('Prix invalide: "gratuit"')
+  })
 })
 
 describe('parseSupplementRow', () => {
@@ -78,5 +89,16 @@ describe('parseSupplementRow', () => {
     expect(() => {
       parseSupplementRow(['Sauce Blanche', '0', 'unknown_categorie', ''])
     }).toThrow('Catégorie de supplément inconnue: "unknown_categorie"')
+  })
+
+  it('accepts a French comma decimal separator in prix', () => {
+    const supplement = parseSupplementRow(['Frites seules', '1,5', 'menu', 'durum,sandwich'])
+    expect(supplement.prix).toBe(1.5)
+  })
+
+  it('throws a clear error for a non-numeric prix instead of silently producing NaN', () => {
+    expect(() => {
+      parseSupplementRow(['Sauce Blanche', 'gratuit', 'sauce', ''])
+    }).toThrow('Prix invalide: "gratuit"')
   })
 })
