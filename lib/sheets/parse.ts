@@ -31,12 +31,20 @@ function splitList(value?: string): string[] {
     : []
 }
 
+function parserPrix(valeur: string): number {
+  const nombre = Number(valeur.trim().replace(',', '.'))
+  if (!Number.isFinite(nombre)) {
+    throw new Error(`Prix invalide: "${valeur}"`)
+  }
+  return nombre
+}
+
 export function parseProduitRow(row: string[]): Produit {
   const [id, nomAffiche, prix, disponible, categorie, ingredientsDefaut] = row
   return {
     id: id.trim(),
     nomAffiche: nomAffiche.trim(),
-    prix: Number(prix),
+    prix: parserPrix(prix),
     disponible: disponible?.trim().toLowerCase() === 'oui',
     categorie: validerCategorieProduit(categorie),
     ingredientsDefaut: splitList(ingredientsDefaut),
@@ -47,7 +55,7 @@ export function parseSupplementRow(row: string[]): Supplement {
   const [nom, prix, categorie, categorieAssociee] = row
   return {
     nom: nom.trim(),
-    prix: Number(prix),
+    prix: parserPrix(prix),
     categorie: validerCategorieSuplement(categorie),
     categorieAssociee: splitList(categorieAssociee),
   }

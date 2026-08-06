@@ -4,6 +4,11 @@ export function Footer() {
       <p>HK Snack — Kebab by Hakan</p>
       <p>07 66 50 83 83</p>
       <p>71 Rue Lucien Michel, 54560 Audun-le-Roman</p>
+      <div className="mt-3">
+        <p className="text-white font-semibold">Horaires</p>
+        <p>Lundi — Samedi : 11h30 – 14h30 / 18h00 – 22h00</p>
+        <p>Dimanche et jours fériés : 18h00 – 22h00</p>
+      </div>
     </footer>
   )
 }
