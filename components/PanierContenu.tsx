@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
+import Link from 'next/link'
 import { useCart } from '@/lib/cart-context'
 import { createCommande } from '@/app/actions/commande'
 import { calculerPrixArticle, calculerPrixTotal } from '@/lib/pricing'
@@ -79,7 +80,14 @@ export function PanierContenu({ produits, supplements }: { produits: Produit[]; 
           Ces articles ne sont plus disponibles et ont été retirés de ton panier : {nomsRetires.join(', ')}.
         </p>
       )}
-      {articlesValides.length === 0 && <p className="text-neutral-400">Panier vide.</p>}
+      {articlesValides.length === 0 && (
+        <div className="text-center py-8">
+          <p className="text-neutral-400 mb-4">Panier vide.</p>
+          <Link href="/menu" className="inline-block px-6 py-3 bg-hk-orange rounded-lg font-bold text-black">
+            Voir le menu
+          </Link>
+        </div>
+      )}
       {articlesValides.map(article => {
         const produit = produits.find(p => p.id === article.produitId)
         const prixArticle = calculerPrixArticle(article, produits, supplements)
@@ -95,38 +103,42 @@ export function PanierContenu({ produits, supplements }: { produits: Produit[]; 
           </div>
         )
       })}
-      <p className="mt-4 text-lg font-bold text-hk-orange">Total: {total.toFixed(2)}€</p>
-      <div className="mt-6 space-y-2">
-        <input
-          placeholder="Nom"
-          value={nom}
-          onChange={e => setNom(e.target.value)}
-          className="w-full p-2 rounded bg-neutral-900 border border-neutral-700"
-        />
-        <input
-          placeholder="Téléphone *"
-          value={telephone}
-          onChange={e => setTelephone(e.target.value)}
-          className="w-full p-2 rounded bg-neutral-900 border border-neutral-700"
-        />
-        <input
-          placeholder="Heure de retrait souhaitée"
-          value={heureRetrait}
-          onChange={e => setHeureRetrait(e.target.value)}
-          className="w-full p-2 rounded bg-neutral-900 border border-neutral-700"
-        />
-        <p className="text-sm text-neutral-400">
-          Toute commande non récupérée sous 20 minutes après l&apos;heure indiquée pourra être annulée.
-        </p>
-        {erreur && <p className="text-red-500">{erreur}</p>}
-        <button
-          onClick={valider}
-          disabled={envoiEnCours || articlesValides.length === 0}
-          className="w-full py-3 bg-hk-orange rounded font-bold text-black disabled:opacity-50"
-        >
-          {envoiEnCours ? 'Envoi...' : 'Valider ma commande'}
-        </button>
-      </div>
+      {articlesValides.length > 0 && (
+        <>
+          <p className="mt-4 text-lg font-bold text-hk-orange">Total: {total.toFixed(2)}€</p>
+          <div className="mt-6 space-y-2">
+            <input
+              placeholder="Nom"
+              value={nom}
+              onChange={e => setNom(e.target.value)}
+              className="w-full p-2 rounded bg-neutral-900 border border-neutral-700"
+            />
+            <input
+              placeholder="Téléphone *"
+              value={telephone}
+              onChange={e => setTelephone(e.target.value)}
+              className="w-full p-2 rounded bg-neutral-900 border border-neutral-700"
+            />
+            <input
+              placeholder="Heure de retrait souhaitée"
+              value={heureRetrait}
+              onChange={e => setHeureRetrait(e.target.value)}
+              className="w-full p-2 rounded bg-neutral-900 border border-neutral-700"
+            />
+            <p className="text-sm text-neutral-400">
+              Toute commande non récupérée sous 20 minutes après l&apos;heure indiquée pourra être annulée.
+            </p>
+            {erreur && <p className="text-red-500">{erreur}</p>}
+            <button
+              onClick={valider}
+              disabled={envoiEnCours}
+              className="w-full py-3 bg-hk-orange rounded font-bold text-black disabled:opacity-50"
+            >
+              {envoiEnCours ? 'Envoi...' : 'Valider ma commande'}
+            </button>
+          </div>
+        </>
+      )}
     </main>
   )
 }
