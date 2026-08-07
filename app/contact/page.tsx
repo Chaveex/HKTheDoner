@@ -19,6 +19,17 @@ export default function ContactPage() {
           71 Rue Lucien Michel, 54560 Audun-le-Roman
         </a>
       </p>
+      <div className="mt-6 rounded-lg overflow-hidden border border-neutral-800 aspect-video">
+        <iframe
+          title="Localisation HK Snack"
+          src="https://www.google.com/maps?q=71+Rue+Lucien+Michel,+54560+Audun-le-Roman&output=embed"
+          width="100%"
+          height="100%"
+          style={{ border: 0 }}
+          loading="lazy"
+          referrerPolicy="no-referrer-when-downgrade"
+        />
+      </div>
     </main>
   )
 }
