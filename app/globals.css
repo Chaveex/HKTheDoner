@@ -13,7 +13,7 @@ body {
 }
 
 .font-display {
-  font-family: var(--font-rye), serif;
+  font-family: var(--font-display), serif;
 }
 
 .text-gold-gradient {

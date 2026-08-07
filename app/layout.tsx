@@ -1,11 +1,11 @@
 import type { Metadata } from 'next'
-import { Rye } from 'next/font/google'
+import { Alfa_Slab_One } from 'next/font/google'
 import './globals.css'
 import { CartProvider } from '@/lib/cart-context'
 import { Header } from '@/components/Header'
 import { Footer } from '@/components/Footer'
 
-const rye = Rye({ weight: '400', subsets: ['latin'], variable: '--font-rye' })
+const displayFont = Alfa_Slab_One({ weight: '400', subsets: ['latin'], variable: '--font-display' })
 
 export const metadata: Metadata = {
   title: 'HK Snack — Kebab by Hakan',
@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="fr" className={rye.variable}>
+    <html lang="fr" className={displayFont.variable}>
       <body className="bg-hk-noir text-white">
         <CartProvider>
           <Header />
