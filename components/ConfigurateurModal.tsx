@@ -41,8 +41,8 @@ export function ConfigurateurModal({ produit, supplements, onFermer }: Props) {
 
   return (
     <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 px-4">
-      <div className="bg-neutral-900 text-white p-6 rounded-lg max-w-md w-full max-h-[85vh] overflow-y-auto">
-        <h2 className="text-xl font-bold text-hk-orange">{produit.nomAffiche}</h2>
+      <div className="bg-neutral-900 text-white p-6 rounded-lg border border-hk-gold-dark max-w-md w-full max-h-[85vh] overflow-y-auto">
+        <h2 className="font-display text-xl text-gold-gradient">{produit.nomAffiche}</h2>
         {supplementsPersonnalisables.map(s => (
           <label key={s.nom} className="flex items-center gap-2 py-1">
             <input type="checkbox" checked={choisis.includes(s.nom)} onChange={() => basculer(s.nom)} />
@@ -59,12 +59,12 @@ export function ConfigurateurModal({ produit, supplements, onFermer }: Props) {
             {m.nom} (+{m.prix.toFixed(2)}€)
           </label>
         ))}
-        <p className="mt-4 text-lg font-bold text-hk-orange">Total: {prix.toFixed(2)}€</p>
+        <p className="mt-4 text-lg font-bold text-hk-gold">Total: {prix.toFixed(2)}€</p>
         <div className="flex gap-2 mt-4">
           <button onClick={onFermer} className="px-4 py-2 border border-white rounded flex-1">
             Annuler
           </button>
-          <button onClick={confirmer} className="px-4 py-2 bg-hk-orange rounded font-bold text-black flex-1">
+          <button onClick={confirmer} className="px-4 py-2 bg-hk-gold rounded font-bold text-black flex-1">
             Ajouter au panier
           </button>
         </div>

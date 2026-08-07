@@ -36,7 +36,7 @@ function LienPanier({ nombreArticles, onClick }: { nombreArticles: number; onCli
     >
       <IconePanier />
       {nombreArticles > 0 && (
-        <span className="absolute -top-1.5 -right-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-hk-orange text-xs font-bold text-black">
+        <span className="absolute -top-1.5 -right-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-hk-gold text-xs font-bold text-black">
           {nombreArticles}
         </span>
       )}
@@ -50,13 +50,13 @@ export function Header() {
   const nombreArticles = articles.reduce((total, article) => total + article.quantite, 0)
 
   return (
-    <header className="relative border-b border-neutral-800">
+    <header className="relative border-b border-hk-gold-dark">
       <div className="flex items-center justify-between px-4 py-4">
         <Link href="/" className="flex items-center gap-3">
           <Image src="/logo.jpg" alt="" width={44} height={44} className="rounded-full shrink-0" priority />
           <span className="flex flex-col leading-tight">
-            <span className="text-lg font-extrabold text-white tracking-tight">HK Snack</span>
-            <span className="text-xs text-hk-orange">by Hakan</span>
+            <span className="font-display text-lg text-gold-gradient tracking-wide">HK Snack</span>
+            <span className="text-xs text-hk-gold">by Hakan</span>
           </span>
         </Link>
 
@@ -82,8 +82,8 @@ export function Header() {
       </div>
 
       {menuOuvert && (
-        <nav className="flex flex-col bg-hk-noir border-t border-neutral-800 sm:hidden">
-          <Link href="/menu" className="px-4 py-3 border-b border-neutral-800" onClick={() => setMenuOuvert(false)}>
+        <nav className="flex flex-col bg-hk-noir border-t border-hk-gold-dark sm:hidden">
+          <Link href="/menu" className="px-4 py-3 border-b border-hk-gold-dark" onClick={() => setMenuOuvert(false)}>
             Menu
           </Link>
           <Link href="/contact" className="px-4 py-3" onClick={() => setMenuOuvert(false)}>

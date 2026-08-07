@@ -2,10 +2,46 @@
 
 @theme {
   --color-hk-noir: #0a0a0a;
-  --color-hk-orange: #F5821F;
+  --color-hk-gold: #d4af6a;
+  --color-hk-gold-light: #f0d78c;
+  --color-hk-gold-dark: #8a6a2f;
 }
 
 body {
   background-color: #0a0a0a;
   color: #ffffff;
+}
+
+.font-display {
+  font-family: var(--font-rye), serif;
+}
+
+.text-gold-gradient {
+  background: linear-gradient(180deg, var(--color-hk-gold-light) 0%, var(--color-hk-gold) 55%, var(--color-hk-gold-dark) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.6);
+}
+
+.poker-chip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  background:
+    repeating-conic-gradient(var(--color-hk-gold) 0deg 15deg, #111 15deg 30deg);
+  padding: 3px;
+}
+
+.poker-chip-inner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  background: #111;
+  border: 2px solid var(--color-hk-gold);
+  width: 100%;
+  height: 100%;
 }

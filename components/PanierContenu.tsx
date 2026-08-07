@@ -74,7 +74,7 @@ export function PanierContenu({ produits, supplements }: { produits: Produit[]; 
 
   return (
     <main className="max-w-2xl mx-auto px-4 py-8 text-white">
-      <h1 className="text-2xl font-bold text-hk-orange mb-4">Mon panier</h1>
+      <h1 className="font-display text-2xl text-gold-gradient mb-4">Mon panier</h1>
       {nomsRetires.length > 0 && (
         <p className="mb-4 text-sm text-yellow-500">
           Ces articles ne sont plus disponibles et ont été retirés de ton panier : {nomsRetires.join(', ')}.
@@ -83,7 +83,7 @@ export function PanierContenu({ produits, supplements }: { produits: Produit[]; 
       {articlesValides.length === 0 && (
         <div className="text-center py-8">
           <p className="text-neutral-400 mb-4">Panier vide.</p>
-          <Link href="/menu" className="inline-block px-6 py-3 bg-hk-orange rounded-lg font-bold text-black">
+          <Link href="/menu" className="inline-block px-6 py-3 bg-hk-gold rounded-lg font-bold text-black">
             Voir le menu
           </Link>
         </div>
@@ -97,7 +97,7 @@ export function PanierContenu({ produits, supplements }: { produits: Produit[]; 
             <span>
               {article.quantite}x {produit?.nomAffiche ?? article.produitId} — {prixArticle.toFixed(2)}€
             </span>
-            <button onClick={() => retirerArticle(indexReel)} className="text-hk-orange">
+            <button onClick={() => retirerArticle(indexReel)} className="text-hk-gold">
               Retirer
             </button>
           </div>
@@ -105,7 +105,7 @@ export function PanierContenu({ produits, supplements }: { produits: Produit[]; 
       })}
       {articlesValides.length > 0 && (
         <>
-          <p className="mt-4 text-lg font-bold text-hk-orange">Total: {total.toFixed(2)}€</p>
+          <p className="mt-4 text-lg font-bold text-hk-gold">Total: {total.toFixed(2)}€</p>
           <div className="mt-6 space-y-2">
             <input
               placeholder="Nom"
@@ -132,7 +132,7 @@ export function PanierContenu({ produits, supplements }: { produits: Produit[]; 
             <button
               onClick={valider}
               disabled={envoiEnCours}
-              className="w-full py-3 bg-hk-orange rounded font-bold text-black disabled:opacity-50"
+              className="w-full py-3 bg-hk-gold rounded font-bold text-black disabled:opacity-50"
             >
               {envoiEnCours ? 'Envoi...' : 'Valider ma commande'}
             </button>

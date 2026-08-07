@@ -2,6 +2,7 @@
 import { getProduits } from '@/lib/sheets/produits'
 import { getSupplements } from '@/lib/sheets/supplements'
 import { ProductCard } from '@/components/ProductCard'
+import { CategoryBanner } from '@/components/CategoryBanner'
 import { Categorie, Produit, Supplement } from '@/lib/sheets/types'
 
 const ORDRE_CATEGORIES: Categorie[] = [
@@ -44,7 +45,7 @@ export default async function MenuPage() {
         if (produitsCategorie.length === 0) return null
         return (
           <section key={categorie} className="mb-8">
-            <h2 className="text-2xl font-bold text-hk-orange mb-4">{LABELS_CATEGORIES[categorie]}</h2>
+            <CategoryBanner titre={LABELS_CATEGORIES[categorie]} />
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
               {produitsCategorie.map(produit => (
                 <ProductCard key={produit.id} produit={produit} supplements={supplements} />
