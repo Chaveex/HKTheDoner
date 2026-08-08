@@ -1,11 +1,11 @@
 import type { Metadata } from 'next'
-import { Luckiest_Guy } from 'next/font/google'
+import { Passion_One } from 'next/font/google'
 import './globals.css'
 import { CartProvider } from '@/lib/cart-context'
 import { Header } from '@/components/Header'
 import { Footer } from '@/components/Footer'
 
-const displayFont = Luckiest_Guy({ weight: '400', subsets: ['latin'], variable: '--font-display' })
+const displayFont = Passion_One({ weight: '900', subsets: ['latin'], variable: '--font-display' })
 
 export const metadata: Metadata = {
   title: 'HK Snack — Kebab by Hakan',
